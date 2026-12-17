@@ -25,6 +25,18 @@ export function Nav({ revealed }: { revealed: boolean }) {
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  // Lock body scroll when menu is open
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = "hidden"
+    } else {
+      document.body.style.overflow = ""
+    }
+    return () => { document.body.style.overflow = "" }
+  }, [open])
+
+  const logoText = language === "bn" ? "বৃত্ত" : "BRITTO"
+
   return (
     <>
       <motion.header
@@ -38,16 +50,18 @@ export function Nav({ revealed }: { revealed: boolean }) {
         }`}
       >
         <div className="mx-auto max-w-[1400px] px-6 lg:px-10 h-[68px] flex items-center justify-between">
+          {/* Logo */}
           <a
             href="#"
             data-cursor="link"
-            className="font-display text-[22px] tracking-[-0.02em] text-[#EDE8DC] hover:text-[#C9A227] transition-colors"
+            className="font-display text-[22px] tracking-[-0.02em] text-[#EDE8DC] hover:text-[#C9A227] transition-colors z-10"
           >
-            {language === "bn" ? "বৃত্ত" : "BRITTO"}
+            {logoText}
             <span className="text-[#C9A227] ml-0.5">.</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-9">
+          {/* Desktop nav — hidden below lg */}
+          <nav className="hidden lg:flex items-center gap-9">
             {LINKS.map((link) => (
               <a
                 key={link.href}
@@ -61,8 +75,8 @@ export function Nav({ revealed }: { revealed: boolean }) {
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-3">
-            {/* Language Toggle */}
+          {/* Desktop actions — hidden below lg */}
+          <div className="hidden lg:flex items-center gap-3">
             <button
               onClick={toggleLanguage}
               data-cursor="link"
@@ -82,62 +96,67 @@ export function Nav({ revealed }: { revealed: boolean }) {
             </a>
           </div>
 
-          <div className="flex md:hidden items-center gap-2">
-            {/* Mobile language toggle */}
+          {/* Mobile hamburger — visible below lg */}
+          <div className="flex lg:hidden items-center gap-2">
             <button
               onClick={toggleLanguage}
               data-cursor="link"
-              className="text-[#8A8274] p-2 text-[10px] tracking-[0.15em] uppercase"
+              className="flex items-center gap-1 text-[#8A8274] hover:text-[#C9A227] transition-colors px-2.5 py-2 border border-white/[0.06] rounded-full"
               aria-label="Toggle language"
             >
-              {language === "en" ? "বাং" : "EN"}
+              <Globe size={13} />
+              <span className="text-[10px] tracking-[0.15em] uppercase">{language === "en" ? "বাং" : "EN"}</span>
             </button>
             <button
               onClick={() => setOpen(true)}
-              className="text-[#EDE8DC] p-2"
+              className="text-[#EDE8DC] p-2 hover:text-[#C9A227] transition-colors"
               aria-label="Open menu"
               data-cursor="link"
             >
-              <Menu size={22} />
+              <Menu size={24} />
             </button>
           </div>
         </div>
       </motion.header>
 
+      {/* ── Fullscreen mobile menu ── */}
       <AnimatePresence>
         {open && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[100] bg-[#09080A] flex flex-col"
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[200] bg-[#09080A] flex flex-col"
           >
-            <div className="flex justify-between items-center h-[68px] px-6">
+            {/* Top bar */}
+            <div className="flex justify-between items-center h-[68px] px-6 border-b border-white/[0.04] flex-shrink-0">
               <a
                 href="#"
                 onClick={() => setOpen(false)}
                 className="font-display text-[22px] text-[#EDE8DC]"
               >
-                BRITTO<span className="text-[#C9A227]">.</span>
+                {logoText}<span className="text-[#C9A227]">.</span>
               </a>
               <div className="flex items-center gap-3">
                 <button
                   onClick={toggleLanguage}
-                  className="text-[#8A8274] text-[11px] tracking-[0.15em] uppercase px-3 py-1.5 border border-white/[0.06] rounded-full"
+                  className="text-[#8A8274] hover:text-[#C9A227] text-[11px] tracking-[0.15em] uppercase px-3 py-1.5 border border-white/[0.06] hover:border-[#C9A227]/30 rounded-full transition-colors"
                 >
                   {language === "en" ? "বাংলা" : "English"}
                 </button>
                 <button
                   onClick={() => setOpen(false)}
-                  className="text-[#EDE8DC] p-2"
+                  className="text-[#EDE8DC] hover:text-[#C9A227] p-2 transition-colors"
                   aria-label="Close menu"
                 >
-                  <X size={22} />
+                  <X size={24} />
                 </button>
               </div>
             </div>
-            <nav className="flex-1 flex flex-col justify-center items-start px-8 gap-6">
+
+            {/* Nav links */}
+            <nav className="flex-1 flex flex-col justify-center items-start px-8 gap-2 overflow-y-auto">
               {LINKS.map((link, i) => (
                 <motion.a
                   key={link.href}
@@ -145,18 +164,37 @@ export function Nav({ revealed }: { revealed: boolean }) {
                   onClick={() => setOpen(false)}
                   initial={{ opacity: 0, x: -30 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.1 + i * 0.07, duration: 0.5 }}
-                  className="font-display text-[clamp(48px,12vw,84px)] leading-[1.05] text-[#EDE8DC] hover:text-[#C9A227] transition-colors italic"
+                  transition={{ delay: 0.05 + i * 0.06, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  className="group font-display text-[clamp(40px,11vw,72px)] leading-[1.15] text-[#EDE8DC] hover:text-[#C9A227] transition-colors italic py-1"
                 >
-                  {t(link.key)}
+                  <span className="inline-flex items-center gap-4">
+                    <span className="text-[10px] font-sans not-italic tracking-[0.2em] uppercase text-[#4A4840] group-hover:text-[#C9A227] transition-colors w-6">
+                      0{i + 1}
+                    </span>
+                    {t(link.key)}
+                  </span>
                 </motion.a>
               ))}
             </nav>
-            <div className="px-8 pb-12">
-              <a href="#music" onClick={() => setOpen(false)} className="btn-gold w-full justify-center">
-                {t("hero.listen")}
+
+            {/* Bottom CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.4 }}
+              className="px-8 pb-8 pt-4 border-t border-white/[0.04] flex-shrink-0"
+            >
+              <a
+                href="#music"
+                onClick={() => setOpen(false)}
+                className="btn-gold w-full justify-center text-[13px] tracking-[0.15em] uppercase py-4"
+              >
+                {t("nav.listen")}
               </a>
-            </div>
+              <p className="text-center text-[10px] tracking-[0.2em] uppercase text-[#4A4840] mt-4">
+                iambritto.me
+              </p>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
